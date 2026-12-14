@@ -307,7 +307,8 @@ A release is the `dist/` folder, in the plugins directory of the target Grafana,
 `dist/` is committed, which is unusual for build output. It lets a server run the plugin from a clone of this repository,
 with no Node and no build step. The price is that `dist/` can fall out of step with the source, so before committing:
 
-1. For a release, update the version in `package.json` and the `updated` date in `src/plugin.json`.
+1. For a release, update the version in `package.json`, the `updated` date in `src/plugin.json`, and the version and
+   download URL in the README's install section. The README is packed into the zip, so it has to be right before the build.
 2. Stop `npm run dev` if it is running; it writes development builds to the same folder. Then run `npm run build`.
 3. Run `npm run check-dist`. It makes a fresh build elsewhere and fails if `dist/` is different.
 
@@ -315,13 +316,20 @@ A server without the repository can use a zip instead. `npm run release` runs th
 production build, then packs the result into `release/mistermartin-violin-panel-<version>.zip`. It won't replace an
 existing zip, so one version number can't quietly come to mean two different builds.
 
+To publish it, commit and push, then attach the zip to a GitHub release tagged with the version:
+
+```sh
+gh release create v<version> release/mistermartin-violin-panel-<version>.zip
+```
+
 There are three ways to install the plugin:
 
 - **Mount `dist/`** from a clone of this repository into the container. To upgrade, `git pull` and restart Grafana.
-- **Unzip the release** into the plugins directory or, in a container, mount the unzipped folder there.
+- **Unzip the release**, from the [releases page](https://github.com/MisterMartin/grafana-violin-panel/releases), into the
+  plugins directory or, in a container, mount the unzipped folder there.
 - **Let Grafana download the zip** by adding `<plugin ID>@<version>@<URL>` to `GF_PLUGINS_PREINSTALL_SYNC`. The URL must work
-  without a login, which rules out releases in a private GitHub repository. If the download fails in a new container,
-  Grafana doesn't start at all.
+  without a login, as the zips on the releases page do; the README has the full setting. If the download fails in a new
+  container, Grafana doesn't start at all.
 
 Grafana plugins are normally signed, at one of three levels:
 

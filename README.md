@@ -94,11 +94,12 @@ The plugin is unsigned, so Grafana must be told to load it:
 
 To upgrade, `git pull` and restart Grafana (copy `dist/` again if you copied it).
 
-Without the repository, use the zip made by `npm run release`: unzip it into `/var/lib/grafana/plugins`, or let
-Grafana download it from a URL that needs no login:
+Without the repository, use the zip from the [releases page](https://github.com/MisterMartin/grafana-violin-panel/releases):
+unzip it into `/var/lib/grafana/plugins` in place of step 2, or let Grafana download it at startup:
 
 ```sh
-GF_PLUGINS_PREINSTALL_SYNC=mistermartin-violin-panel@0.1.0@https://example.com/mistermartin-violin-panel-0.1.0.zip
+GF_PLUGINS_PREINSTALL_SYNC=mistermartin-violin-panel@0.2.0@https://github.com/MisterMartin/grafana-violin-panel/releases/download/v0.2.0/mistermartin-violin-panel-0.2.0.zip
+GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mistermartin-violin-panel
 ```
 
 A new container must be able to reach that URL: if the download fails, Grafana doesn't start. Restarting a
