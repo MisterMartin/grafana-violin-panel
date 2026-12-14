@@ -322,14 +322,15 @@ To publish it, commit and push, then attach the zip to a GitHub release tagged w
 gh release create v<version> release/mistermartin-violin-panel-<version>.zip
 ```
 
-There are three ways to install the plugin:
+There are two ways to install the plugin, with different Grafana settings. The README has the steps for both:
 
-- **Mount `dist/`** from a clone of this repository into the container. To upgrade, `git pull` and restart Grafana.
-- **Unzip the release**, from the [releases page](https://github.com/MisterMartin/grafana-violin-panel/releases), into the
-  plugins directory or, in a container, mount the unzipped folder there.
 - **Let Grafana download the zip** by adding `<plugin ID>@<version>@<URL>` to `GF_PLUGINS_PREINSTALL_SYNC`. The URL must work
-  without a login, as the zips on the releases page do; the README has the full setting. If the download fails in a new
-  container, Grafana doesn't start at all.
+  without a login, as the zips on the releases page do. If the download fails in a new container, Grafana doesn't start
+  at all.
+- **Mount `dist/`** from a clone of this repository into the container, without that setting. The plugin survives when the
+  container is recreated, and upgrading is `git pull` and a restart. Copying the files is only needed when Grafana doesn't
+  run in a container. An unzipped [release](https://github.com/MisterMartin/grafana-violin-panel/releases) works in place
+  of `dist/`.
 
 Grafana plugins are normally signed, at one of three levels:
 

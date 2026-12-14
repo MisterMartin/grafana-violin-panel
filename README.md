@@ -85,25 +85,73 @@ npm run release        # check, build and pack release/mistermartin-violin-panel
 
 ## Install on a self-hosted Grafana
 
-The plugin is unsigned, so Grafana must be told to load it:
+There are two ways to install the plugin. Choose one, because each needs different Grafana settings:
 
-1. Clone this repository on the server. The built plugin, `dist/`, is committed, so there is nothing to build.
-2. Copy `dist/` to `/var/lib/grafana/plugins/mistermartin-violin-panel`, or mount it there in a container.
-3. Set `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mistermartin-violin-panel`.
-4. Restart Grafana. The panel appears as **Violin** in the visualization picker.
+| Method | Grafana settings | Needs |
+| --- | --- | --- |
+| [1. Grafana downloads it](#method-1-grafana-downloads-the-plugin) | `GF_PLUGINS_PREINSTALL_SYNC` and `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS` | Internet access when Grafana first starts |
+| [2. Use a copy of this repository](#method-2-use-a-copy-of-this-repository) | `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS` only | A clone on the server, with `dist/` mounted into the container |
 
-To upgrade, `git pull` and restart Grafana (copy `dist/` again if you copied it).
+Both need the second setting because the plugin is unsigned, and Grafana won't load it otherwise. Once installed, the
+panel appears as **Violin** in the visualization picker.
 
-Without the repository, use the zip from the [releases page](https://github.com/MisterMartin/grafana-violin-panel/releases):
-unzip it into `/var/lib/grafana/plugins` in place of step 2, or let Grafana download it at startup:
+### Method 1: Grafana downloads the plugin
+
+There is nothing to clone or copy. Set both of these environment variables, then start Grafana (recreate the container if
+it already exists):
 
 ```sh
 GF_PLUGINS_PREINSTALL_SYNC=mistermartin-violin-panel@0.2.0@https://github.com/MisterMartin/grafana-violin-panel/releases/download/v0.2.0/mistermartin-violin-panel-0.2.0.zip
 GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mistermartin-violin-panel
 ```
 
+If you already preinstall other plugins, add this one to the list, separated by a comma.
+
 A new container must be able to reach that URL: if the download fails, Grafana doesn't start. Restarting a
 container that already has the plugin doesn't download it again.
+
+To upgrade, change the version everywhere it appears in the first setting to one from the
+[releases page](https://github.com/MisterMartin/grafana-violin-panel/releases), then recreate the container.
+
+### Method 2: Use a copy of this repository
+
+Grafana downloads nothing, so don't set `GF_PLUGINS_PREINSTALL_SYNC` for this plugin.
+
+1. Clone this repository on the server. The built plugin, `dist/`, is committed, so there is nothing to build:
+
+   ```sh
+   git clone https://github.com/MisterMartin/grafana-violin-panel.git
+   ```
+
+2. Mount `dist/` into the Grafana container, under a folder named after the plugin ID, and allow the unsigned plugin. In a
+   Docker or Podman compose file:
+
+   ```yaml
+   services:
+     grafana:
+       environment:
+         GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: mistermartin-violin-panel
+       volumes:
+         - ./grafana-violin-panel/dist:/var/lib/grafana/plugins/mistermartin-violin-panel:ro
+   ```
+
+   The path before the first colon is where you cloned the repository, relative to the compose file. With `docker run` or
+   `podman run`, pass the same values with `-e` and `-v`, using an absolute path.
+
+3. Recreate the container, for example with `docker compose up -d` or `podman compose up -d`.
+
+Mounting is better than copying the files into the container: the plugin survives when the container is recreated, and
+there is no second copy to keep up to date. To upgrade, `git pull` in the clone and restart Grafana.
+
+Clone before starting the container. If the folder is missing, compose may create an empty one in its place, and Grafana
+then starts without the panel.
+
+**Grafana not in a container:** copy `dist/` to `/var/lib/grafana/plugins/mistermartin-violin-panel`, set
+`GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=mistermartin-violin-panel` in Grafana's environment, and restart it. To
+upgrade, `git pull`, copy `dist/` again and restart.
+
+**Without git:** unzip a [release](https://github.com/MisterMartin/grafana-violin-panel/releases) and use its
+`mistermartin-violin-panel` folder in place of `dist/`.
 
 ## Notes and limits
 
