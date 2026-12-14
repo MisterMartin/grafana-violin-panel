@@ -3,6 +3,10 @@
 A Grafana panel plugin (`mistermartin-violin-panel`) that draws violin plots: a mirrored kernel
 density estimate with an optional inner box plot (median, quartiles, 1.5×IQR whiskers).
 
+![Five violin plot panels in Grafana: a daily cycle and two noise examples by hour of day, four sites with the same mean but different shapes, and four series](https://raw.githubusercontent.com/MisterMartin/grafana-violin-panel/main/docs/img/demo.png)
+
+*The included demo dashboard, rearranged to fit. All of the data is simulated.*
+
 Each violin can be:
 
 - **a series:** one violin per numeric field the queries return
